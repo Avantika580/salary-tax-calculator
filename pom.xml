@@ -19,7 +19,7 @@
         </dependency>
     </dependencies>
     <build>
-        <!-- Support the original main branch layout until module integration. -->
+        <!-- Support the existing integrated project source layout. -->
         <sourceDirectory>src/main</sourceDirectory>
         <testSourceDirectory>src</testSourceDirectory>
         <plugins>
@@ -30,6 +30,7 @@
                 <configuration>
                     <testIncludes>
                         <testInclude>taxdeductiontest.java</testInclude>
+                        <testInclude>test/BasicSalaryTest.java</testInclude>
                     </testIncludes>
                 </configuration>
             </plugin>
@@ -40,6 +41,7 @@
                 <configuration>
                     <includes>
                         <include>**/taxdeductiontest.java</include>
+                        <include>**/BasicSalaryTest.java</include>
                     </includes>
                     <failIfNoTests>true</failIfNoTests>
                 </configuration>
