@@ -15,18 +15,22 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
           cache: maven
       - name: Compile, test and package
         run: mvn -B -ntp clean verify
+      - name: Verify command-line example
+        run: java -cp target/classes src.main.SalaryCalculator 10000
       - name: Save unit test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: junit-reports
           path: target/surefire-reports/
