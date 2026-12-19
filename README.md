@@ -1,100 +1,79 @@
 # Salary Tax Calculator
 
-A collaborative Java project that explores modular salary calculation, unit testing and continuous integration using Maven and Jenkins. Four student developers worked on separate calculation modules and shared build infrastructure through Git feature branches.
+Collaborative Java classroom project for modular salary calculation, automated testing, and continuous integration. The improvement branch adapts the four original team modules into a single runnable CLI while preserving the original feature branches and their history.
 
-> **Project status:** educational prototype under integration. The default branch contains the tax-deduction module; the salary input, allowance and net-salary implementations are retained in their original branches. The fixed calculation rate is a classroom assumption, not an official tax rate or payroll recommendation.
+> Educational prototype only. The fixed 10% gross-salary tax rate is a classroom assumption, not an official tax rule or payroll recommendation.
 
 ## Technology stack
 
-| Technology | Purpose |
-| --- | --- |
-| Java | Calculation logic |
-| Maven | Build and dependency management |
-| JUnit | Module-level automated tests |
-| Jenkins | CI pipeline configuration |
-| Git / GitHub | Version control, parallel development and pull requests |
+Java 17, Maven, JUnit 5, Jenkins, GitHub Actions and Git/GitHub.
 
-## Module architecture
-
-The intended integration flow is shown below; it is not yet a single runnable application on the default branch.
+## Architecture
 
 ```mermaid
 flowchart LR
-    A[Basic salary input] --> B[Allowance calculation]
-    B --> C[Tax deduction]
-    C --> D[Net salary calculation]
+    A[BasicSalary: validate input] --> B[AllowanceCalculator: HRA + DA + TA]
+    B --> C[taxdeduction: 10% of gross]
+    C --> D[NetSalary: gross - tax]
+    D --> E[SalaryCalculator: result]
 ```
 
-| Module | Original branch | Status |
+| Module | Calculation / responsibility | Original branch |
 | --- | --- | --- |
-| Basic salary input | [basicsalary](https://github.com/Avantika580/salary-tax-calculator/tree/basicsalary) | Open [PR #1](https://github.com/Avantika580/salary-tax-calculator/pull/1) |
-| Allowance calculation | [allowance-module](https://github.com/Avantika580/salary-tax-calculator/tree/allowance-module) | Separate implementation and tests |
-| Tax deduction | [tax_deduction](https://github.com/Avantika580/salary-tax-calculator/tree/tax_deduction) | Calculation and tests present on main; original branch retained |
-| Net salary | [member4-net-salary](https://github.com/Avantika580/salary-tax-calculator/tree/member4-net-salary) | Separate implementation and tests |
+| BasicSalary | Validate non-negative numeric input | [basicsalary](https://github.com/Avantika580/salary-tax-calculator/tree/basicsalary) |
+| AllowanceCalculator | 20% HRA + 10% DA + 5% TA | [allowance-module](https://github.com/Avantika580/salary-tax-calculator/tree/allowance-module) |
+| taxdeduction | 10% of basic salary plus allowance | [tax_deduction](https://github.com/Avantika580/salary-tax-calculator/tree/tax_deduction) |
+| NetSalary | Gross minus tax, floored at zero | [member4-net-salary](https://github.com/Avantika580/salary-tax-calculator/tree/member4-net-salary) |
 
-## Team contributions
+Amounts use BigDecimal with two-decimal HALF_UP rounding; total allowance and tax are rounded at the module boundary. Invalid values are rejected rather than replaced with a default salary.
 
-The following credits are based on the visible Git history across the original branches, not inferred from GitHub's default-branch contributor count.
+## Build and run
 
-| Contributor | Recorded work |
-| --- | --- |
-| [Avantika Gurav](https://github.com/Avantika580) (also [avantikagurav-coder](https://github.com/avantikagurav-coder)) | Tax deduction logic, JUnit tests, Maven configuration and Jenkins pipeline |
-| [esha801](https://github.com/esha801) | Basic salary input; submitted PR #1 |
-| [ManishaPatil21](https://github.com/ManishaPatil21) | Allowance calculator, Maven configuration and JUnit tests |
-| [manushrideshpande](https://github.com/manushrideshpande) | Basic salary updates and project structure / Jenkins pipeline changes, including on the net-salary branch |
-
-See the [branch history](https://github.com/Avantika580/salary-tax-calculator/branches), [main commit history](https://github.com/Avantika580/salary-tax-calculator/commits/main/) and [pull requests](https://github.com/Avantika580/salary-tax-calculator/pulls) for original attribution.
-
-## Current source layout
-
-```text
-salary-tax-calculator/
-├── Jenkinsfile
-├── pom.xml
-├── README.md
-└── src/
-    ├── main/taxdeduction.java
-    └── taxdeductiontest.java
-```
-
-## Build and testing
-
-Prerequisites for the intended build: a JDK (17 or newer) and Maven 3.8+.
+Requires JDK 17+ and Maven 3.8+.
 
 ```bash
 git clone https://github.com/Avantika580/salary-tax-calculator.git
 cd salary-tax-calculator
+git checkout improvement/maven-junit-ci
+mvn -B -ntp clean verify
+java -cp target/classes src.main.SalaryCalculator 10000
 ```
 
-The current main branch contains a JUnit 5-style test suite but declares JUnit 4 in its Maven configuration. The source directories also need to be reconciled with Maven's layout. Until those issues are addressed, a successful Maven build alone does not establish that tests were discovered or executed.
+Expected result:
 
-## CI/CD workflow
+```text
+Basic: 10000.00
+Allowance: 3500.00
+Gross: 13500.00
+Tax: 1350.00
+Net: 12150.00
+```
 
-The original Jenkinsfile provides build and test stage placeholders. The intended pipeline after build configuration is corrected is:
+Omit the argument to enter a salary interactively. The current source layout is retained for compatibility with the original project; Maven is explicitly configured to discover its JUnit test suite.
+
+## Testing and CI
+
+The JUnit suite covers original tax examples, the gross-tax formula, invalid values, allowance and net-salary logic, decimal amounts, zero, and end-to-end calculation. GitHub Actions runs Maven verification on JDK 17 and retains reports. Jenkins is configured for real Maven verification and publishing JUnit reports and the JAR; Jenkins execution requires a configured agent and has not been independently verified.
 
 ```mermaid
 flowchart LR
-    A[Checkout branch] --> B[Compile]
+    A[Checkout] --> B[Compile]
     B --> C[Run JUnit tests]
-    C --> D[Package artifact]
-    D --> E[Publish test results]
+    C --> D[Package]
+    D --> E[Publish results]
 ```
 
-## Collaboration and integration plan
+## Team contributions and collaboration
 
-1. Open or select an issue describing a real feature or fix.
-2. Work on a separate branch and add or update tests.
-3. Open a pull request with an explanation and test results.
-4. Ask a teammate for review; address feedback and resolve conflicts.
-5. Merge only when the change is reviewed and verified.
+Credits reflect visible original branch history, not inferred contributor counts.
 
-### Next milestones
+| Contributor | Recorded work |
+| --- | --- |
+| [Avantika Gurav](https://github.com/Avantika580) (also [avantikagurav-coder](https://github.com/avantikagurav-coder)) | Tax deduction, JUnit tests, Maven and Jenkins configuration |
+| [esha801](https://github.com/esha801) | Basic salary input and [PR #1](https://github.com/Avantika580/salary-tax-calculator/pull/1) |
+| [ManishaPatil21](https://github.com/ManishaPatil21) | Allowance calculator, Maven and JUnit tests |
+| [manushrideshpande](https://github.com/manushrideshpande) | Basic salary updates, project structure and Jenkins changes on the net-salary branch |
 
-- [ ] Fix Maven / JUnit configuration and verify test discovery.
-- [ ] Replace Jenkins placeholder messages with real build and test commands.
-- [ ] Review the existing salary-input pull request with its author.
-- [ ] Integrate allowance and net-salary modules without discarding contributor history.
-- [ ] Define a consistent salary calculation contract and add integration tests.
-- [ ] Keep generated artifacts out of source control and publish a reproducible build.
+Original team branches remain intact. The integrated code and tests are AI-assisted adaptations, not a merge of those original branch histories or a claim of additional teammate work. See [branches](https://github.com/Avantika580/salary-tax-calculator/branches), [PR #1](https://github.com/Avantika580/salary-tax-calculator/pull/1) (review requested changes), and [PR #2](https://github.com/Avantika580/salary-tax-calculator/pull/2) (proposed integration).
 
-The original team branches are intentionally retained for review and attribution.
+Before merging, request independent teammate review, resolve any remaining conflicts, and confirm passing CI. Use feature branches and genuine pull requests for future work.

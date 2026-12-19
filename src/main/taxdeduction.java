@@ -1,25 +1,21 @@
 package src.main;
+
+import java.math.BigDecimal;
+
+/** Original tax_deduction branch classroom formula: 10% of gross salary. */
 public class taxdeduction {
+    private static final BigDecimal TAX_RATE = new BigDecimal("0.10");
 
-    private static final double TAX_RATE = 0.2076923077; 
+    public static BigDecimal calculateTax(BigDecimal basicSalary, BigDecimal allowance) {
+        BigDecimal gross = BasicSalary.amount(basicSalary).add(BasicSalary.amount(allowance));
+        return BasicSalary.amount(gross.multiply(TAX_RATE));
+    }
 
-    public static double calculateTax(double salary, double deduction) {
-
-        if (salary < 0 || deduction < 0) {
-            throw new IllegalArgumentException("Salary or deduction cannot be negative");
+    /** Retains the original numeric API for existing clients. */
+    public static double calculateTax(double basicSalary, double allowance) {
+        if (!Double.isFinite(basicSalary) || !Double.isFinite(allowance)) {
+            throw new IllegalArgumentException("Amounts must be finite");
         }
-
-        double taxableIncome = salary - deduction;
-
-        if (taxableIncome <= 0) {
-            return 0.0;
-        }
-
-        double tax = taxableIncome * TAX_RATE;
-
-        // Round to 2 decimal places
-        tax = Math.round(tax * 100.0) / 100.0;
-
-        return tax;
+        return calculateTax(BigDecimal.valueOf(basicSalary), BigDecimal.valueOf(allowance)).doubleValue();
     }
 }
