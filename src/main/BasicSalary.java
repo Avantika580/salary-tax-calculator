@@ -1,22 +1,25 @@
-import java.util.Scanner;
+package src.main;
 
-public class BasicSalary {
-    public static void main(String[] args) {
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 
-        Scanner sc = new Scanner(System.in);
-
-        System.out.print("Enter Basic Salary: ");
-
-        double salary;
-
-        if (sc.hasNextDouble()) {
-            salary = sc.nextDouble();
-        } else {
-            salary = 50000;
+/** Input contract adapted from the team's basicsalary branch. */
+public final class BasicSalary {
+    private BasicSalary() {}
+    public static BigDecimal parse(String input) {
+        if (input == null || input.isBlank()) {
+            throw new IllegalArgumentException("Enter a basic salary");
         }
-
-        System.out.println("Basic Salary is: " + salary);
-
-        sc.close();
+        try {
+            return amount(new BigDecimal(input.trim()));
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Enter a valid numeric salary", e);
+        }
+    }
+    static BigDecimal amount(BigDecimal value) {
+        if (value == null || value.signum() < 0) {
+            throw new IllegalArgumentException("Amounts cannot be negative or null");
+        }
+        return value.setScale(2, RoundingMode.HALF_UP);
     }
 }

@@ -1,25 +1,43 @@
+// The selected Jenkins agent must have JDK 17+ and Maven 3.8+ on PATH.
 pipeline {
     agent any
 
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
     stages {
-        stage('Checkout') {
+        stage('Toolchain') {
             steps {
-                git branch: 'basicsalary', url: 'https://github.com/avantikagurav-coder/Project.git'
+                script {
+                    if (isUnix()) {
+                        sh 'java -version && mvn -version'
+                    } else {
+                        bat 'java -version && mvn -version'
+                    }
+                }
             }
         }
-
-        stage('Compile') {
+        stage('Build, Test and Package') {
             steps {
-                echo 'Compiling Java code...'
-                sh 'javac src/main/BasicSalary.java'
+                script {
+                    if (isUnix()) {
+                        sh 'mvn -B -ntp clean verify'
+                    } else {
+                        bat 'mvn -B -ntp clean verify'
+                    }
+                }
             }
         }
+    }
 
-        stage('Run') {
-            steps {
-                echo 'Running program...'
-                sh 'java -cp src/main BasicSalary'
-            }
+    post {
+        always {
+            junit testResults: 'target/surefire-reports/TEST-*.xml', allowEmptyResults: true
+        }
+        success {
+            archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
         }
     }
 }
