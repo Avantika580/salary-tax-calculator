@@ -1,6 +1,6 @@
 # Salary Tax Calculator
 
-Collaborative Java classroom project for modular salary calculation, automated testing, and continuous integration. The improvement branch adapts the four original team modules into a single runnable CLI while preserving the original feature branches and their history.
+Collaborative Java classroom project implementing salary calculation, automated testing, and continuous integration. The main branch contains a runnable CLI integrating the four original team modules. Original feature branches and contribution history remain available.
 
 > Educational prototype only. The fixed 10% gross-salary tax rate is a classroom assumption, not an official tax rule or payroll recommendation.
 
@@ -34,7 +34,6 @@ Requires JDK 17+ and Maven 3.8+.
 ```bash
 git clone https://github.com/Avantika580/salary-tax-calculator.git
 cd salary-tax-calculator
-git checkout improvement/maven-junit-ci
 mvn -B -ntp clean verify
 java -cp target/classes src.main.SalaryCalculator 10000
 ```
@@ -49,11 +48,11 @@ Tax: 1350.00
 Net: 12150.00
 ```
 
-Omit the argument to enter a salary interactively. The current source layout is retained for compatibility with the original project; Maven is explicitly configured to discover its JUnit test suite.
+Omit the argument to enter a salary interactively. Maven is explicitly configured for the current source and test layout.
 
 ## Testing and CI
 
-The JUnit suite covers original tax examples, the gross-tax formula, invalid values, allowance and net-salary logic, decimal amounts, zero, and end-to-end calculation. GitHub Actions runs Maven verification on JDK 17 and retains reports. Jenkins is configured for real Maven verification and publishing JUnit reports and the JAR; Jenkins execution requires a configured agent and has not been independently verified.
+JUnit tests cover original tax examples, the gross-tax formula, invalid values, allowance and net-salary logic, decimals, zero and end-to-end calculations. GitHub Actions runs Maven verification on JDK 17, checks the CLI example, and retains test reports. [PR #1 CI](https://github.com/Avantika580/salary-tax-calculator/actions/runs/50456757960) verified 13 tests with no failures or errors. Jenkins is configured for Maven verification and publication of reports and JAR; execution requires a configured Jenkins agent and has not been independently verified.
 
 ```mermaid
 flowchart LR
@@ -74,6 +73,4 @@ Credits reflect visible original branch history, not inferred contributor counts
 | [ManishaPatil21](https://github.com/ManishaPatil21) | Allowance calculator, Maven and JUnit tests |
 | [manushrideshpande](https://github.com/manushrideshpande) | Basic salary updates, project structure and Jenkins changes on the net-salary branch |
 
-Original team branches remain intact. The integrated code and tests are AI-assisted adaptations, not a merge of those original branch histories or a claim of additional teammate work. See [branches](https://github.com/Avantika580/salary-tax-calculator/branches), [PR #1](https://github.com/Avantika580/salary-tax-calculator/pull/1) (review requested changes), and [PR #2](https://github.com/Avantika580/salary-tax-calculator/pull/2) (proposed integration).
-
-Before merging, request independent teammate review, resolve any remaining conflicts, and confirm passing CI. Use feature branches and genuine pull requests for future work.
+[PR #2](https://github.com/Avantika580/salary-tax-calculator/pull/2) integrated the modules with AI-assisted maintenance and verified CI. [PR #1](https://github.com/Avantika580/salary-tax-calculator/pull/1) was merged after resolving conflicts and repairing the input tests, preserving the teammate's commits. The owner authorized both merges without independent teammate approval; no peer approval is claimed. Other original branches remain available for historical attribution. See [branches](https://github.com/Avantika580/salary-tax-calculator/branches), [pull requests](https://github.com/Avantika580/salary-tax-calculator/pulls?q=is%3Apr) and [Actions](https://github.com/Avantika580/salary-tax-calculator/actions).
